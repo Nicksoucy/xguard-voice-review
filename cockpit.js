@@ -344,9 +344,12 @@ function render(){
   // les raisons de refus etaient ecrites en base par les trois circuits et affichees
   // nulle part — elle redeposait le meme mot quatre fois sans jamais savoir pourquoi.
   var JOURNAL = '<a class="navlink" href="journal.html">📓 Journal</a>';
+  // Accès direct au côté anglais (Rachelle, cours <id>-en), offert sur tous les onglets
+  // (demande de Nicolas, 2026-12-03). L'app en/ est séparée : sans ce lien, il fallait taper l'URL.
+  var ANGLAIS = '<a class="navlink" href="en/index.html" title="Révisions anglaises (Rachelle)">🇬🇧 English</a>';
   document.getElementById('nav').innerHTML = (t==='prod')
-    ? JOURNAL + '<a class="navlink" href="studio.html">🎛️ Atelier du son</a><a class="navlink" href="analytics.html">📊 Analytics</a><a class="navlink" href="exports.html">📥 Exports</a><a class="navlink" href="guide.html">📖 Guide</a>'
-    : JOURNAL + '<a class="navlink" href="studio.html">🎛️ Atelier du son</a><a class="navlink" href="guide.html">📖 Guide</a>';
+    ? JOURNAL + '<a class="navlink" href="studio.html">🎛️ Atelier du son</a><a class="navlink" href="analytics.html">📊 Analytics</a><a class="navlink" href="exports.html">📥 Exports</a><a class="navlink" href="guide.html">📖 Guide</a>' + ANGLAIS
+    : JOURNAL + '<a class="navlink" href="studio.html">🎛️ Atelier du son</a><a class="navlink" href="guide.html">📖 Guide</a>' + ANGLAIS;
   var SUBS = {audio:'Révision audio — écoute et flag les voix',video:'Révision vidéo — regarde et approuve les vidéos',prod:'Production — la file avance toute seule ; ici, ce qui demande une décision',ghl:'Formations prêtes à importer dans GoHighLevel'};
   document.getElementById('subtitle').textContent = SUBS[t]||'Pipeline de production des formations';
 
