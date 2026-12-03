@@ -54,3 +54,15 @@ h2{font-size:16px;margin:0 0 8px}
 .recherche .loupe{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94A3B8;font-size:14px;pointer-events:none}
 .recherche .effacer{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94A3B8;font-size:16px;cursor:pointer;padding:4px 8px}
 .res-titre{color:#A8B3C4;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin:6px 2px 8px}
+
+/* Onglet Production (2026-12-03), memes reperes que le cockpit francais. */
+.phase{font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.3px;white-space:nowrap}
+.phase.ready{background:rgba(39,174,96,0.18);color:#2ECC71}
+.phase.video{background:rgba(26,188,156,0.18);color:#1ABC9C}
+.phase.voice{background:rgba(59,130,246,0.18);color:#3B82F6}
+.stagebar{height:9px;background:rgba(255,255,255,0.06);border-radius:5px;overflow:hidden;display:flex;margin:10px 0 8px}
+.stagebar > span{height:100%}
+.crow{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#94A3B8;margin-bottom:4px}
+.crow b{color:#F0F0F0}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.prochaine{margin-top:8px;font-size:14px;font-weight:600;color:#F0F0F0}

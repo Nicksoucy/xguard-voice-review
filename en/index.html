@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>XGuard Academy — English Review</title>
-<link rel="stylesheet" href="en.css?v=84664d6">
+<link rel="stylesheet" href="en.css?v=prod-1203">
 </head>
 <body>
 <!--
@@ -295,22 +295,55 @@ function rendreVideo(pc){
 }
 
 // ── Production ───────────────────────────────────────────────────────
+// Refait le 2026-12-03 sur le modele du cockpit francais (demande de Nicolas : « pas clair »).
+// Avant : une barre qui ne comptait que les lecons « Ready » (donc vide partout), aucune phase,
+// « Next step: the videos. » sans dire quoi faire, et une phrase perimee qui disait que les
+// videos anglaises n'etaient pas produites alors que 229 attendaient d'etre regardees.
+// Maintenant : badge de phase (XGCockpit.coursePhase, meme regle que le francais), barre
+// coloree par etape (memes couleurs que le cockpit francais), Voice x/N et Video x/N, une
+// ligne par etape avec sa pastille de couleur, et « To do » qui dit exactement quoi faire.
+var ETAPES_ORDRE = ['voice_recheck', 'voice_review', 'video_review', 'video_production', 'video_redo', 'done'];
+var ETAPES_COULEUR = { voice_recheck:'#E74C3C', voice_review:'#3B82F6', video_review:'#1ABC9C', video_production:'#9B59B6', video_redo:'#E67E22', done:'#27AE60' };
+var PHASE_EN = { ready:'✅ Finished', video:'🎬 Video phase', voice:'🎙️ Voice phase' };
+function pluriel(n, mot){ return n + ' ' + mot + (n > 1 ? 's' : ''); }
 function rendreProduction(pc){
-  var html = '<div class="card help"><p>Every lesson goes through the same steps: the voice is reviewed and approved, then the video is made, watched and approved. A course is finished when all its lessons are. The English videos are not produced yet: they start once voices are approved.</p></div>';
-  html += DATA.courses.map(function(c){
+  var html = '<div class="card help"><p>Each course goes through two phases. '
+    + '<b style="color:#3B82F6">Voice phase</b>: every lesson\'s voice is listened to and approved. '
+    + '<b style="color:#1ABC9C">Video phase</b>: the video is then made automatically, and it is watched and approved. '
+    + 'A course is finished when every lesson is approved. The coloured bar shows where each lesson is.</p></div>';
+  var cartes = DATA.courses.map(function(c){
     var ls = pc[c.id] || [];
-    var parEtape = {};
-    ls.forEach(function(l){ parEtape[l.pipeline_stage] = (parEtape[l.pipeline_stage] || 0) + 1; });
-    var lignes = Object.keys(ETAPES).filter(function(k){ return parEtape[k]; }).map(function(k){
-      return '<div class="row"><span class="t">' + esc(ETAPES[k]) + '</span><span class="counts">' + parEtape[k] + ' lesson' + (parEtape[k] > 1 ? 's' : '') + '</span></div>';
+    var s = {};
+    ETAPES_ORDRE.forEach(function(k){ s[k] = compte(ls, [k]); });
+    return { c: c, ls: ls, s: s, reste: ls.length - s.done };
+  }).filter(function(x){ return x.ls.length; });
+  // Les cours ou il reste le plus a faire en premier, les cours finis a la fin.
+  cartes.sort(function(a, b){ return b.reste - a.reste; });
+  html += cartes.map(function(x){
+    var s = x.s, n = x.ls.length;
+    var ph = XGCockpit.coursePhase(s);
+    var voixOk = XGCockpit.voiceDoneCount(s);
+    var barre = ETAPES_ORDRE.map(function(k){
+      return s[k] ? '<span style="width:' + (100 * s[k] / n) + '%;background:' + ETAPES_COULEUR[k] + '" title="' + esc(ETAPES[k]) + ': ' + s[k] + '"></span>' : '';
     }).join('');
-    var voixOk = compte(ls, ['video_production', 'video_review', 'video_redo', 'done']);
-    var prochaine = voixOk < ls.length
-      ? 'Next step: voice review (' + (ls.length - voixOk) + ' lesson' + (ls.length - voixOk > 1 ? 's' : '') + ' left).'
-      : compte(ls, ['done']) < ls.length ? 'Next step: the videos.' : 'Finished.';
-    return '<div class="card"><div class="course-title"><span>' + esc(c.title) + '</span><span class="counts">' + ls.length + ' lessons</span></div>'
-      + '<div class="bar"><i style="width:' + (ls.length ? Math.round(100 * compte(ls, ['done']) / ls.length) : 0) + '%"></i></div>'
-      + lignes + '<div class="counts" style="margin-top:6px">' + esc(prochaine) + '</div></div>';
+    var lignes = ETAPES_ORDRE.filter(function(k){ return s[k]; }).map(function(k){
+      return '<div class="row"><span class="t"><i class="pastille" style="background:' + ETAPES_COULEUR[k] + '"></i>' + esc(ETAPES[k]) + '</span><span class="counts">' + pluriel(s[k], 'lesson') + '</span></div>';
+    }).join('');
+    // Ce qu'il reste a faire, dans l'ordre : voix d'abord, puis videos.
+    var faire = [];
+    if (s.voice_recheck) faire.push('listen again to ' + pluriel(s.voice_recheck, 'voice'));
+    if (s.voice_review) faire.push('review ' + pluriel(s.voice_review, 'voice'));
+    if (s.video_review) faire.push('watch ' + pluriel(s.video_review, 'video'));
+    var auto = s.video_production + s.video_redo;
+    var prochaine = faire.length
+      ? 'To do: ' + faire.join(', then ') + '.'
+      : auto ? 'Nothing to do right now: ' + pluriel(auto, 'video') + ' being made automatically.'
+      : 'Finished.';
+    if (faire.length && auto) prochaine += ' ' + pluriel(auto, 'video') + ' also being made automatically.';
+    return '<div class="card"><div class="course-title"><span>' + esc(x.c.title) + '</span><span class="phase ' + ph.cls + '">' + PHASE_EN[ph.cls] + '</span></div>'
+      + '<div class="stagebar">' + barre + '</div>'
+      + '<div class="crow"><span>Voice approved <b>' + voixOk + '/' + n + '</b></span><span>Video approved <b>' + s.done + '/' + n + '</b></span></div>'
+      + lignes + '<div class="prochaine">' + esc(prochaine) + '</div></div>';
   }).join('');
   return html;
 }
