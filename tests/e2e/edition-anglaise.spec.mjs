@@ -90,8 +90,11 @@ test('anglais : coupure à l’enregistrement -> Try again, notes gardées, repr
   await expect(page.locator('.w.flag', { hasText: 'monde' })).toBeVisible();
 
   // Le reseau revient : « Try again » enregistre, le bandeau part.
+  // Viser le bouton de l'ENREGISTREMENT : le bandeau audio a le sien, qui recharge la page.
+  const reessai = bandeau.locator('button', { hasText: 'Try again' });
+  await expect(reessai).toBeVisible({ timeout: 15000 });
   reseau = true;
-  await page.locator('#xg-net-bar button', { hasText: 'Try again' }).click({ timeout: 15000 });
+  await reessai.click();
   await expect(page.locator('#msg')).toHaveText('✓ Saved');
   // (Le bandeau audio reste : le mock n'a pas de mp3. Seul celui de l'enregistrement doit partir.)
   await expect(page.locator('#xg-net-bar .xg-net-err', { hasText: 'save your review' })).toHaveCount(0);
